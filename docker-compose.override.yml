@@ -1,0 +1,51 @@
+services:
+  web:
+    volumes:
+      - ./apps/web:/app/apps/web
+      - web-node-modules:/app/apps/web/node_modules
+    command: ["npm", "run", "dev"]
+
+  api-gateway:
+    volumes:
+      - ./services/api-gateway:/app/services/api-gateway
+      - ./packages/backend-common:/app/packages/backend-common
+    command: ["uvicorn", "api_gateway.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  asset-validation:
+    volumes:
+      - ./services/asset-validation:/app/services/asset-validation
+      - ./packages/backend-common:/app/packages/backend-common
+    command: ["uvicorn", "asset_validation.main:app", "--host", "0.0.0.0", "--port", "8010", "--reload"]
+
+  discovery-worker:
+    volumes:
+      - ./services/security-workers:/app/services/security-workers
+      - ./packages/backend-common:/app/packages/backend-common
+
+  validation-worker:
+    volumes:
+      - ./services/security-workers:/app/services/security-workers
+      - ./packages/backend-common:/app/packages/backend-common
+
+  osint-worker:
+    volumes:
+      - ./services/security-workers:/app/services/security-workers
+      - ./packages/backend-common:/app/packages/backend-common
+
+  security-assessment-worker:
+    volumes:
+      - ./services/security-workers:/app/services/security-workers
+      - ./packages/backend-common:/app/packages/backend-common
+
+  technology-fingerprinting-worker:
+    volumes:
+      - ./services/security-workers:/app/services/security-workers
+      - ./packages/backend-common:/app/packages/backend-common
+
+  cloud-exposure-worker:
+    volumes:
+      - ./services/security-workers:/app/services/security-workers
+      - ./packages/backend-common:/app/packages/backend-common
+
+volumes:
+  web-node-modules:

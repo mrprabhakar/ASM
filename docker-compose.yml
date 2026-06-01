@@ -1,0 +1,235 @@
+name: asm-intelligence-platform
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - api-gateway
+      - asset-validation
+      - web
+    ports:
+      - "80:80"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - asm
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost/api}
+      API_INTERNAL_BASE_URL: ${API_INTERNAL_BASE_URL:-http://api-gateway:8000}
+      ASSET_API_INTERNAL_BASE_URL: ${ASSET_API_INTERNAL_BASE_URL:-http://asset-validation:8010}
+    ports:
+      - "3000:3000"
+    networks:
+      - asm
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://asm_app:change-me@postgres.example.internal:5432/asm_intelligence}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
+    depends_on:
+      redis:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    networks:
+      - asm
+
+  asset-validation:
+    build:
+      context: .
+      dockerfile: services/asset-validation/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://asm_app:change-me@postgres.example.internal:5432/asm_intelligence}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ASSESSMENT_ALLOWLIST: ${ASSESSMENT_ALLOWLIST:-localhost,127.0.0.1,host.docker.internal}
+      ASSESSMENT_RATE_LIMIT_SECONDS: ${ASSESSMENT_RATE_LIMIT_SECONDS:-30}
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "8010:8010"
+    networks:
+      - asm
+
+  discovery-worker:
+    build:
+      context: .
+      dockerfile: services/security-workers/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      WORKER_NAME: discovery
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://asm_app:change-me@postgres.example.internal:5432/asm_intelligence}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ASSESSMENT_ALLOWLIST: ${ASSESSMENT_ALLOWLIST:-localhost,127.0.0.1,host.docker.internal}
+      ASSESSMENT_RATE_LIMIT_SECONDS: ${ASSESSMENT_RATE_LIMIT_SECONDS:-30}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - asm
+
+  validation-worker:
+    build:
+      context: .
+      dockerfile: services/security-workers/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      WORKER_NAME: validation
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://asm_app:change-me@postgres.example.internal:5432/asm_intelligence}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ASSESSMENT_ALLOWLIST: ${ASSESSMENT_ALLOWLIST:-localhost,127.0.0.1,host.docker.internal}
+      ASSESSMENT_RATE_LIMIT_SECONDS: ${ASSESSMENT_RATE_LIMIT_SECONDS:-30}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - asm
+
+  osint-worker:
+    build:
+      context: .
+      dockerfile: services/security-workers/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      WORKER_NAME: osint
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://asm_app:change-me@postgres.example.internal:5432/asm_intelligence}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ASSESSMENT_ALLOWLIST: ${ASSESSMENT_ALLOWLIST:-localhost,127.0.0.1,host.docker.internal}
+      ASSESSMENT_RATE_LIMIT_SECONDS: ${ASSESSMENT_RATE_LIMIT_SECONDS:-30}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - asm
+
+  security-assessment-worker:
+    build:
+      context: .
+      dockerfile: services/security-workers/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      WORKER_NAME: security-assessment
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://asm_app:change-me@postgres.example.internal:5432/asm_intelligence}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ASSESSMENT_ALLOWLIST: ${ASSESSMENT_ALLOWLIST:-localhost,127.0.0.1,host.docker.internal}
+      ASSESSMENT_RATE_LIMIT_SECONDS: ${ASSESSMENT_RATE_LIMIT_SECONDS:-30}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - asm
+
+  technology-fingerprinting-worker:
+    build:
+      context: .
+      dockerfile: services/security-workers/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      WORKER_NAME: technology-fingerprinting
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://asm_app:change-me@postgres.example.internal:5432/asm_intelligence}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ASSESSMENT_ALLOWLIST: ${ASSESSMENT_ALLOWLIST:-localhost,127.0.0.1,host.docker.internal}
+      ASSESSMENT_RATE_LIMIT_SECONDS: ${ASSESSMENT_RATE_LIMIT_SECONDS:-30}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - asm
+
+  cloud-exposure-worker:
+    build:
+      context: .
+      dockerfile: services/security-workers/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      WORKER_NAME: cloud-exposure
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://asm_app:change-me@postgres.example.internal:5432/asm_intelligence}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ASSESSMENT_ALLOWLIST: ${ASSESSMENT_ALLOWLIST:-localhost,127.0.0.1,host.docker.internal}
+      ASSESSMENT_RATE_LIMIT_SECONDS: ${ASSESSMENT_RATE_LIMIT_SECONDS:-30}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - asm
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - asm
+
+  neo4j:
+    image: neo4j:5.26-community
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-change-me-neo4j}
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - asm
+
+volumes:
+  redis-data:
+  neo4j-data:
+  neo4j-logs:
+
+networks:
+  asm:
+    driver: bridge
