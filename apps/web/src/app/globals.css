@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 25% 8%;
+  --foreground: 214 23% 90%;
+  --card: 210 18% 13%;
+  --card-foreground: 214 23% 90%;
+  --muted: 213 15% 21%;
+  --muted-foreground: 214 18% 79%;
+  --border: 211 13% 28%;
+  --input: 211 13% 28%;
+  --ring: 207 100% 80%;
+  --primary: 207 100% 80%;
+  --primary-foreground: 204 100% 16%;
+  --destructive: 6 100% 84%;
+  --destructive-foreground: 356 91% 22%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+code,
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.surface-panel {
+  background: #1b2026;
+  border: 1px solid #3f4852;
+}
+
+.scrollbar-dark::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.scrollbar-dark::-webkit-scrollbar-track {
+  background: #0f1419;
+}
+
+.scrollbar-dark::-webkit-scrollbar-thumb {
+  background: #3f4852;
+  border-radius: 4px;
+}
